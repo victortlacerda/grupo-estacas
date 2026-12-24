@@ -132,7 +132,7 @@ def vista3d(c, N, arq):
     for a, b in sorted(zip(ct, ct[1:] + ct[:1]), key=lambda s: prof(*s[0]) + prof(*s[1])):
         nx, ny = (b[1] - a[1], a[0] - b[0]) if sen else (a[1] - b[1], b[0] - a[0])
         if nx * se + ny * co > 0:
-            pol([P(*a, zt), P(*b, zt), P(*b, g["z_cab"]), P(*a, g["z_cab"])], "#b9bdc6", ROXO, 0.95)
+            pol([P(*a, zt), P(*b, zt), P(*b, g["z_cab"]), P(*a, g["z_cab"])], "#b9bdc6", ROXO if len(ct) < 20 else "#b9bdc6", 0.95)
     pol([P(*q, zt) for q in ct], "#dcdee3", ROXO, 0.97)
     L = 0.15 * zb
     for a, b, cor, n in (((0, 0, zt), (L, 0, zt), "#c62828", "x"), ((0, 0, zt), (0, L, zt), "#2e7d32", "y"), ((0, 0, zt - L), (0, 0, zt), "#1565c0", "N")):

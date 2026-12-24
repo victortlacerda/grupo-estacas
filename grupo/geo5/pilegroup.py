@@ -95,13 +95,24 @@ class Tela:
                 if foto:
                     foto("erro", w)
                 self.erro()
-            try:
-                if any(c.class_name().startswith("TSubForm") and c.is_visible() and c.window_text().strip().startswith(nome) for c in self.g.main.descendants()):
-                    time.sleep(0.4)
-                    return
-            except InvalidWindowHandle:
-                continue
+            if self._aberto(nome):
+                time.sleep(0.4)
+                return
         raise G.ErroGeo5(f"O quadro {nome} do Pile Group não abriu")
+
+    def _aberto(self, nome):
+        """O título do quadro nem sempre existe como janela; nesses casos vale um controle que só ele tem."""
+        try:
+            if nome == "Settings":
+                return self.botao("Settings") is not None and len(self._ctrl("TEnvDropDown")) >= 2
+            if nome in ("Vertical cap", "Settlement"):
+                return self.botao("In detail") is not None
+            if nome == "Analysis":
+                return self.botao("Analysis") is not None and self.botao("In detail") is not None
+            titulo = {"Water": "GWT"}.get(nome, nome)
+            return any(c.class_name().startswith("TSubForm") and c.is_visible() and c.window_text().strip().startswith(titulo) for c in self.g.main.descendants())
+        except InvalidWindowHandle:
+            return False
 
     def lista(self, k, item, w=None):
         d = self._ctrl("TEnvDropDown", w)[k]
@@ -372,7 +383,7 @@ def preencher(g, c):
 
 def analisar(t, c, foto):
     if c["analise"] == "molas":
-        t.quadro("", 2, foto)
+        t.quadro("Analysis", 2, foto)
         t.botao("Analysis").click()
         t0 = time.time()
         while time.time() - t0 < 60:

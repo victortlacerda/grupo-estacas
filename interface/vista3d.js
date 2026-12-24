@@ -47,7 +47,7 @@
     });
     lados.sort((a, b) => a.d - b.d);
     const topo = m.contorno.map((p) => P(...p, zt)), fundo = m.contorno.map((p) => P(...p, g.z_cab)), bloco = [];
-    m.contorno.forEach((p, k) => { const n = (k + 1) % m.contorno.length, pts = [topo[k], topo[n], fundo[n], fundo[k]]; if (sent(m.contorno) ? frente(pts[0], pts[3], pts[2]) : !frente(pts[0], pts[3], pts[2])) bloco.push({ pts, cor: "#b9bdc6", borda: "#7b1fa2", alfa: 0.92, lw: 1.2 }); });
+    m.contorno.forEach((p, k) => { const n = (k + 1) % m.contorno.length, pts = [topo[k], topo[n], fundo[n], fundo[k]]; if (sent(m.contorno) ? frente(pts[0], pts[3], pts[2]) : !frente(pts[0], pts[3], pts[2])) bloco.push({ pts, cor: "#b9bdc6", borda: m.contorno.length < 20 ? "#7b1fa2" : "#b9bdc6", alfa: 0.92, lw: 1.2 }); });
     bloco.sort((a, b) => a.pts[0][2] - b.pts[0][2]);
     bloco[sa >= 0 ? "push" : "unshift"]({ pts: sa >= 0 ? topo : fundo, cor: "#dcdee3", borda: "#7b1fa2", alfa: 0.95, lw: 1.2 });
     const hS = 0.16 * (zb - zt), quadro = [...topo, ...fundo, ...q.flatMap((p) => [P(...p, g.hz), P(...p, zb)]), P(0, 0, zt - 1.3 * hS)];
