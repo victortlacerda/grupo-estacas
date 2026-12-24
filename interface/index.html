@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo de estacas · GEO5</title><link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <div><h1>Grupo de estacas</h1><p>Cálculo manual e conferência no GEO5 2024 (Pile Group)</p></div>
+  <div class="acoes"><label>Exemplo <select id="exemplo"></select></label>
+    <button id="abrir">Abrir caso</button><button id="salvar">Salvar caso</button><input type="file" id="arquivo" accept=".json" hidden></div>
+</header>
+<main>
+<section id="entrada">
+  <nav id="abas">
+    <button data-aba="ajustes" class="ativa">Análise</button><button data-aba="bloco">Bloco e estacas</button><button data-aba="solo">Solo e água</button>
+    <button data-aba="cargas">Cargas</button><button data-aba="molas" data-se="molas">Molas</button><button data-aba="armadura" data-se="molas">Armadura</button><button data-aba="calcular">Calcular</button>
+  </nav>
+
+  <div class="aba" id="aba-ajustes">
+    <h2>Identificação <small>Project</small></h2>
+    <div class="campos">
+      <label class="largo">Nome do caso<input data-p="nome" type="text"></label>
+      <label class="largo">Obra<input data-p="obra" type="text"></label>
+      <label class="largo">Responsável<input data-p="autor" type="text"></label>
+    </div>
+    <h2>Tipo de análise <small>Settings</small></h2>
+    <div class="campos">
+      <label class="largo">Análise<select data-p="analise">
+        <option value="molas">Método das molas (spring method): esforços, deslocamentos e armadura</option>
+        <option value="nao_coesivo">Solução analítica, solo drenado (analytical solution, cohesionless soil)</option>
+        <option value="coesivo">Solução analítica, solo não drenado (analytical solution, cohesive soil)</option></select>
+        <span class="dica">A solução analítica verifica só a carga vertical. Momentos e forças horizontais exigem o método das molas.</span></label>
+      <label class="largo" data-se="molas">Condição de contorno (Boundary conditions)<select data-p="molas.contorno">
+        <option value="flutuante">estacas flutuantes, molas informadas (floating piles, input the stiffness of springs)</option>
+        <option value="apoiada">estacas apoiadas em rocha (piles rested on rock subgrade)</option>
+        <option value="engastada">estacas engastadas em rocha (piles fixed into the rock subgrade)</option></select></label>
+      <label data-se="molas">Ligação estaca e bloco (Connection)<select data-p="molas.ligacao"><option value="fixed">engastada (fixed)</option><option value="hinge">rotulada (hinge)</option></select></label>
+      <label data-se="nao_coesivo coesivo">SF<sub>cp</sub>: fator de segurança mínimo do grupo<input data-p="SF" type="number" step="any"></label>
+      <label data-se="nao_coesivo" class="largo">Eficiência do grupo η<sub>g</sub> (Efficiency of pile group)<select data-p="eficiencia.tipo">
+        <option value="la_barre">La Barré (CSN 73 1002)</option><option value="seiler">Seiler-Keeney</option><option value="ufc">UFC 3-220-01A</option><option value="input">informada (input)</option></select></label>
+      <label data-se="nao_coesivo">N<sub>q</sub> (coefficient of bearing capacity)<input data-p="capacidade.Nq" type="number" step="any" placeholder="calculado"><span class="dica">Em branco: tabela da NAVFAC DM 7.2 com o φ<sub>ef</sub> da ponta.</span></label>
+      <label data-se="nao_coesivo">Execução da estaca<select data-p="capacidade.execucao"><option value="cravada">cravada (driven)</option><option value="escavada">escavada (bored)</option></select></label>
+      <label data-se="nao_coesivo">k<sub>dc</sub> (critical depth)<input data-p="capacidade.kdc" type="number" step="any"><span class="dica">d<sub>c</sub> = k<sub>dc</sub>·d. Referência: 10 areia fofa, 15 média, 20 compacta.</span></label>
+      <label data-se="nao_coesivo">N<sub>c</sub> (ponta em solo coesivo)<input data-p="capacidade.Nc" type="number" step="any"></label>
+      <label data-se="nao_coesivo">s<sub>lim</sub> (maximum settlement, mm)<input data-p="capacidade.slim" type="number" step="any"></label>
+      <label data-ef="input">η<sub>g</sub> informada<input data-p="eficiencia.valor" type="number" step="any"><span class="dica">De 0,5 a 1,0.</span></label>
+    </div>
+  </div>
+
+  <div class="aba" id="aba-bloco" hidden>
+    <h2>Forma do bloco <small>Structure</small></h2>
+    <div class="figuras" id="formas"></div><p id="forma-nome" class="escolhida"></p>
+    <div class="campos" id="campos-forma"></div>
+    <label id="estacas-geral" hidden>Centros das estacas, x y em metros, separados por ponto e vírgula<textarea data-p="estrutura.estacas" rows="3"></textarea>
+      <span class="dica">A origem (0; 0) é o ponto em que as cargas agem. x para a direita e y para baixo na planta.</span></label>
+    <h2>Alturas <small>Geometry</small></h2>
+    <div class="campos">
+      <label>h<sub>z</sub>: profundidade do terreno acabado abaixo do original (m)<input data-p="geometria.hz" type="number" step="any"><span class="dica">Depth from ground surface</span></label>
+      <label>h: trecho da estaca acima do terreno acabado (m)<input data-p="geometria.h" type="number" step="any"><span class="dica">Pile head offset</span></label>
+      <label>t: espessura do bloco (m)<input data-p="geometria.t" type="number" step="any"><span class="dica">Thickness of pile cap</span></label>
+      <label>l: comprimento das estacas (m)<input data-p="geometria.l" type="number" step="any"><span class="dica">Length of piles</span></label>
+    </div>
+    <h2>Material <small>Material</small></h2>
+    <div class="campos">
+      <label>γ: peso específico da estrutura (kN/m³)<input data-p="material.gama" type="number" step="any"><span class="dica">Unit weight of structure. NBR 6118: 25 para concreto armado.</span></label>
+      <label>f<sub>ck</sub> (MPa)<input data-p="material.fck" type="number" step="any"></label>
+      <label>E<sub>cm</sub>: módulo do concreto (MPa)<input data-p="material.Ecm" type="number" step="any"></label>
+      <label>G: módulo de cisalhamento (MPa)<input data-p="material.G" type="number" step="any"></label>
+      <button id="modulos" type="button" class="base">Calcular E<sub>cm</sub> e G pelo f<sub>ck</sub> (NBR 6118)</button>
+    </div>
+  </div>
+
+  <div class="aba" id="aba-solo" hidden>
+    <h2>Camadas <small>Profile, Soils, Assign</small></h2>
+    <p class="dica">De cima para baixo, a partir do terreno original. A última camada continua para baixo.</p>
+    <div class="rolar"><table id="camadas"><thead></thead><tbody></tbody></table></div>
+    <button id="mais-camada" type="button">+ camada</button>
+    <p class="dica" id="dica-solo"></p>
+    <h2>Água <small>Water</small></h2>
+    <div class="campos"><label>GWT: nível d'água abaixo do terreno original (m)<input data-p="NA" type="number" step="any"><span class="dica">Vazio: sem água.</span></label></div>
+    <div data-se="nao_coesivo"><h2>Capacidade da estaca isolada <small>Vertical cap.</small></h2>
+    <div class="campos">
+      <label>Tipo de execução<select data-p="navfac.execucao"><option value="escavada">escavada (bored)</option><option value="cravada">cravada (driven)</option></select><span class="dica">Define N<sub>q</sub> pela tabela da NAVFAC DM 7.2.</span></label>
+      <label>k<sub>dc</sub>: coeficiente da profundidade crítica<input data-p="navfac.kdc" type="number" step="any"><span class="dica">NAVFAC: 10 em areia fofa, 15 em média e 20 em compacta.</span></label>
+      <label>N<sub>q</sub> informado<input data-p="navfac.Nq" type="number" step="any"><span class="dica">Vazio: calculado pelo φ<sub>ef</sub> da camada da ponta.</span></label>
+    </div></div>
+  </div>
+
+  <div class="aba" id="aba-cargas" hidden>
+    <h2>Cargas <small>Load</small></h2>
+    <p class="dica">Agem no topo do bloco, no ponto (0; 0). N positivo para baixo. O peso do bloco é somado pelo programa. Design é a carga de projeto (esforços e capacidade); service, a de serviço (deslocamentos e recalque).</p>
+    <div class="rolar"><table id="cargas"><thead></thead><tbody></tbody></table></div>
+    <button id="mais-carga" type="button">+ carga</button>
+    <p><label class="linha"><input type="checkbox" data-p="peso_estaca"> Considerar o peso das estacas (Consider the self weight of pile)</label></p>
+  </div>
+
+  <div class="aba" id="aba-molas" hidden>
+    <h2>Molas verticais <small>Vertical springs</small></h2>
+    <div class="campos" data-ct="flutuante">
+      <label>k<sub>p</sub>: mola da base (MN/m)<input data-p="molas.kp" type="number" step="any"><span class="dica">Spring on the base</span></label>
+      <label class="largo">k<sub>v</sub>: módulo de reação ao cisalhamento, profundidade (m) e valor (MN/m³)<textarea data-p="molas.kv" rows="2"></textarea><span class="dica">Shear modulus of reaction. Profundidade a partir da cabeça da estaca. Ex.: 0 0; 10 10</span></label>
+    </div>
+    <p class="dica" data-ct="apoiada engastada">Estacas em rocha não usam molas verticais.</p>
+    <h2>Módulo de reação horizontal <small>Hor. modulus</small></h2>
+    <div class="campos">
+      <label class="largo">Modulus of reaction<select data-p="molas.kh_tipo"><option value="input">informado por profundidade (input by distribution)</option><option value="linear">linear (Bowles)</option>
+        <option value="constant">constante (constant)</option><option value="csn">CSN 73 1004</option><option value="vesic">Vesić</option><option value="matlock">Matlock e Reese</option></select></label>
+      <label class="largo" data-kh="input">k<sub>h</sub>: profundidade (m) e valor (MN/m³)<textarea data-p="molas.kh" rows="2"></textarea></label>
+      <label data-kh="linear constant">β: ângulo de dispersão (°)<input data-p="molas.beta" type="number" step="any"><span class="dica">Entre φ/4 e φ.</span></label>
+    </div>
+    <p class="dica" data-kh="linear constant csn vesic matlock">Os parâmetros do solo ficam na tabela da aba Solo e água.</p>
+    <p class="dica">Como no GEO5, k<sub>h</sub> é multiplicado por 1,0 nas estacas de canto, 0,5 nas de borda e 0,25 nas internas; k<sub>v</sub>, por 0,75, 0,5 e 0,1. A mola da base não é reduzida.</p>
+  </div>
+
+  <div class="aba" id="aba-armadura" hidden>
+    <h2>Armadura das estacas <small>Dimensioning</small></h2>
+    <div class="campos">
+      <label>Número de barras<input data-p="armadura.n" type="number" step="1"></label>
+      <label>Diâmetro das barras (mm)<input data-p="armadura.fi" type="number" step="any"></label>
+      <label>Cobrimento (mm)<input data-p="armadura.cob" type="number" step="any"></label>
+      <label>Diâmetro do estribo (mm)<input data-p="armadura.fi_t" type="number" step="any"></label>
+      <label>Espaçamento do estribo (mm)<input data-p="armadura.s_t" type="number" step="any"></label>
+      <label>f<sub>yk</sub> longitudinal (MPa)<input data-p="armadura.fyk" type="number" step="any"></label>
+      <label>f<sub>yk</sub> transversal (MPa)<input data-p="armadura.fywk" type="number" step="any"></label>
+      <label>γ<sub>c</sub><input data-p="armadura.gama_c" type="number" step="any"><span class="dica">Configuração Brasil do GEO5: 1,40. A NBR 6122 pede valores maiores para estacas moldadas no solo.</span></label>
+      <label>γ<sub>s</sub><input data-p="armadura.gama_s" type="number" step="any"><span class="dica">NBR 6118: 1,15.</span></label>
+    </div>
+  </div>
+
+  <div class="aba" id="aba-calcular" hidden>
+    <h2>Calcular</h2>
+    <div class="rodar">
+      <button id="so-memoria" class="principal">Cálculo manual e memória</button><p class="dica">Não abre o GEO5.</p>
+      <button id="com-geo5" class="principal">Cálculo manual, GEO5 e memória</button>
+      <p class="dica">Abre o Sheeting Check e o Pile Group no seu computador, preenche tudo, calcula e compara. Não use o teclado nem o mouse enquanto o GEO5 trabalha.</p>
+    </div>
+    <p id="msg-rodar"></p><div id="arquivos"></div><div id="comparacao"></div><pre id="log" hidden></pre>
+  </div>
+</section>
+
+<section id="painel">
+  <p id="erro" class="erro" hidden></p>
+  <div class="vista"><div class="vista-topo"><b>Vista 3D</b><span class="dica">arraste para girar, roda para aproximar</span></div><canvas id="v3d"></canvas></div>
+  <div class="vista"><div class="vista-topo"><b>Planta e corte</b><span class="dica">digite as medidas em verde direto no desenho</span></div><div id="desenhos"><div id="planta" class="des"></div><div id="corte" class="des"></div></div></div>
+  <div class="vista"><div class="vista-topo"><b>Resultado do cálculo manual</b><span id="veredito"></span></div><div id="resultado"></div></div>
+</section>
+</main>
+<script src="vista3d.js"></script><script src="app.js"></script>
+</body>
+</html>

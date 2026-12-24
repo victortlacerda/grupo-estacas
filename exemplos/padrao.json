@@ -1,0 +1,129 @@
+{
+ "nome": "Grupo de 6 estacas",
+ "obra": "",
+ "autor": "",
+ "analise": "molas",
+ "SF": 2.0,
+ "eficiencia": {
+  "tipo": "la_barre",
+  "valor": 0.8
+ },
+ "estrutura": {
+  "forma": "retangular",
+  "bx": 12,
+  "by": 8,
+  "nx": 3,
+  "ny": 2,
+  "d": 1,
+  "sx": 4,
+  "sy": 4,
+  "contorno": "-6 -4; 6 -4; 6 4; -6 4",
+  "estacas": "-4 -2; 0 -2; 4 -2; -4 2; 0 2; 4 2"
+ },
+ "geometria": {
+  "hz": 2,
+  "h": 0.5,
+  "t": 1,
+  "l": 10
+ },
+ "material": {
+  "gama": 25,
+  "fck": 25,
+  "Ecm": 24150,
+  "G": 10062
+ },
+ "camadas": [
+  {
+   "nome": "Argila",
+   "espessura": 6,
+   "gamma": 18.5,
+   "gamma_sat": 20,
+   "nu": 0.4,
+   "Eoed": 8,
+   "tipo": "nao_coesivo",
+   "phi": 21,
+   "delta": 14,
+   "K": 1,
+   "cu": 60,
+   "alfa": 0.68,
+   "Edef": 5,
+   "k": 60,
+   "nh": 2,
+   "Es": 5
+  },
+  {
+   "nome": "Areia",
+   "espessura": null,
+   "gamma": 17.5,
+   "gamma_sat": 19.5,
+   "nu": 0.3,
+   "Eoed": 40,
+   "tipo": "nao_coesivo",
+   "phi": 32,
+   "delta": 21,
+   "K": 1.2,
+   "cu": 110,
+   "alfa": 0.46,
+   "Edef": 30,
+   "k": 150,
+   "nh": 4.5,
+   "Es": 30
+  }
+ ],
+ "NA": null,
+ "navfac": {
+  "execucao": "escavada",
+  "kdc": 15,
+  "Nq": null
+ },
+ "cargas": [
+  {
+   "nome": "Projeto",
+   "N": 12000,
+   "Mx": 1000,
+   "My": 2000,
+   "Hx": 500,
+   "Hy": 300,
+   "Mz": 400,
+   "tipo": "design"
+  },
+  {
+   "nome": "Serviço",
+   "N": 9000,
+   "Mx": 700,
+   "My": 1500,
+   "Hx": 350,
+   "Hy": 200,
+   "Mz": 250,
+   "tipo": "service"
+  }
+ ],
+ "peso_estaca": false,
+ "molas": {
+  "contorno": "flutuante",
+  "ligacao": "fixed",
+  "kp": 200,
+  "kv": "0 0; 10 10",
+  "kh_tipo": "input",
+  "kh": "0 0; 10 10",
+  "beta": 10
+ },
+ "armadura": {
+  "n": 16,
+  "fi": 20,
+  "cob": 50,
+  "fi_t": 8,
+  "s_t": 200,
+  "fyk": 500,
+  "fywk": 500,
+  "gama_c": 1.4,
+  "gama_s": 1.15
+ },
+ "capacidade": {
+  "Nq": null,
+  "execucao": "escavada",
+  "kdc": 15,
+  "Nc": 9,
+  "slim": 25
+ }
+}

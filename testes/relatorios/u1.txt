@@ -1,0 +1,120 @@
+﻿	
+	
+	
+	
+	
+	
+	
+	
+	
+Verification of pile group
+Input data
+Data :	21/12/2026
+Settings
+Brasil
+Materials and standards
+Concrete structures :	NBR 6118-2014
+Partial factor on concrete :	1,40
+Circle pile shear :	simplified method
+Steel structures :	EN 1993-1-1 (EC3)
+Partial factor on bearing capacity of steel cross section :	γM0 = 1,00
+Settlement
+Analysis method :	Analysis using oedometric modulus
+Restriction of influence zone :	by percentage of Sigma,Or
+Coeff. of restriction of influence zone :	10,0 [%]
+Pile Group
+Verification methodology :	Safety factors (ASD)
+Analysis for undrained conditions :	UFC 3-220-01A
+Safety factors			
+Permanent design situation			
+Safety factor :	SFcp =	2,00	[–]
+Soil parameters
+Argila					
+Unit weight :	γ	=	18,50	kN/m3	
+Cohesion of soil :	cu	=	60,00	kPa	
+Oedometric modulus :	Eoed	=	0,40	MPa	
+Saturated unit weight :	γsat	=	20,00	kN/m3	
+ 
+Areia					
+Unit weight :	γ	=	17,50	kN/m3	
+Cohesion of soil :	cu	=	110,00	kPa	
+Oedometric modulus :	Eoed	=	0,40	MPa	
+Saturated unit weight :	γsat	=	19,50	kN/m3	
+
+ 
+Construction
+				
+				
+Width of pile cap	bx	=	12,00	m
+	by	=	8,00	m
+Pile diameter	d	=	1,00	m
+Number of piles	nx	=	3	
+	ny	=	2	
+Spacing of piles	sx	=	4,00	m
+	sy	=	4,00	m
+Geometry
+				
+				
+Depth from ground surface	hz	=	2,00	m
+Pile head offset	h	=	0,50	m
+Thickness of pile cap	t	=	1,00	m
+Length of piles	l	=	10,00	m
+Efficiency of pile group	ηg 	=	1,00	
+Material of structure
+Unit weight γ = 23,00 kN/m3
+Analysis of concrete structures carried out according to the standard NBR 6118-2014.
+
+Concrete: C20
+Cylinder compressive strength	fck	=	20,00	MPa
+Tensile strength	fct,m	=	2,21	MPa
+Elasticity modulus	Ecm	=	25000,00	MPa
+Shear modulus	G	=	8900,00	MPa
+Longitudinal reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Transverse reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Geological profile and assigned soils
+No.	Thickness of layer	Depth	Assigned soil	Pattern
+	t [m]	z [m]		
+1	6,00	0,00 .. 6,00	Argila	
+2	-	6,00 .. ∞	Areia	
+Load
+No.	Load		Name	Type	N	Mx	My	Hx	Hy	Mz
+	new	change			[kN]	[kNm]	[kNm]	[kN]	[kN]	[kNm]
+1	Yes		Load No. 1	Design	12000,00	1000,00	2000,00	500,00	300,00	400,00
+2	Yes		Load No. 2	Service	9000,00	700,00	1500,00	350,00	200,00	250,00
+3	Yes		Load No. 3	Service	6000,00	0,00	0,00	0,00	0,00	0,00
+4	Yes		Load No. 4	Service	1,00	0,00	0,00	600,00	0,00	0,00
+5	Yes		Load No. 5	Service	6000,00	0,00	0,00	0,00	0,00	0,00
+6	Yes		Load No. 6	Service	1,00	0,00	0,00	600,00	0,00	0,00
+Global settings
+Analysis type : analytical solution
+Type of soil : cohesive soil
+Settings of the stage of construction
+Design situation : permanent
+Verification No. 1 
+Analysis of bearing capacity - input data
+Analysis carried out with an automatic selection of the most unfavorable load cases.
+Analysis of bearing capacity of pile group in cohesive soils
+Max. vertical force includes self-weight of pile cap.
+Average undrained shear strength along the piles	cus	=	83,92	kPa
+Undrained shear strength at base of pile group	cub	=	110,00	kPa
+Cohesion group bearing capacity factor	Ncg	=	7,08	
+Vertical bearing capacity of pile group	Rg	=	113401,04	kN
+Maximum vertical force	Vd	=	14208,00	kN
+Safety factor = 7,98 > 2,00
+
+Vertical bearing capacity of pile group is SATISFACTORY
+Verification No. 1 
+Analysis of settlement of pile group in cohesive soils
+Max. vertical force includes self-weight of pile cap.
+The depth of substitute found.	d	=	6,33	m
+Maximum service load	N	=	11208,00	kN
+Depth of influence zone	h	=	9,46	m
+Settlement of pile group	s	=	1748,6	mm
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]

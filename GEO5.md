@@ -1,0 +1,32 @@
+# Anotações sobre o módulo Pile Group do GEO5 2024
+
+Tudo aqui saiu de relatórios do próprio GEO5, com a configuração Brasil.
+
+## Método das molas
+
+- Cada estaca tem 10 barras. kh e kv são lidos no meio da barra, com z a partir da cabeça da estaca.
+- kh age distribuído na largura d. kv vezes π·d·L da barra vai para o nó inferior.
+- Fatores pela posição da estaca: canto 1,00 kh e 0,75 kv; borda 0,50 e 0,50; interna 0,25 e 0,10. A mola da base kp não muda.
+- Só o bloco retangular tem estaca de canto. No círculo e no polígono, todas as do contorno são de borda.
+- As forças horizontais agem no topo do bloco. O eixo y da planta aponta para baixo, e Mx positivo comprime as estacas de y negativo.
+- Recalque, deslocamento e rotação máximos são dos cantos do bloco, só com cargas de serviço.
+- Rigidez à torção na cabeça: 0,092 do fator de kh vezes G·Jp/l. É um valor ajustado aos relatórios; a origem não aparece na ajuda.
+- Dimensioning: em cada carga, de projeto ou de serviço, o maior momento do grupo vai com a maior e com a menor força normal do grupo. NRd e MRd têm a mesma excentricidade.
+- Cortante: bw = 0,88 d e altura útil 0,80 d.
+
+## Solução analítica
+
+- kdc limita a tensão só no atrito lateral. A ponta usa a tensão efetiva total na cota da ponta.
+- Vd é a maior de todas as cargas, de projeto ou de serviço, com o peso do bloco.
+- Solo não drenado: o atrito do bloco de terra é contado desde o terreno original.
+- Ryu = n·Rs / (1 − β). Depois disso a carga cresce com a rigidez da base. O valor de sy no relatório vem cortado na primeira casa.
+- Eb/Es de Cb usa o módulo de deformabilidade das camadas (Eoed e ν), e não a coluna Es do quadro Settlement.
+
+## Automação
+
+- As camadas entram pelo Sheeting Check: Import do XML, Copy data, e Paste data no Pile Group. A água é preenchida na tela.
+- Menu Input, posição dos quadros. Analítica: Settings 2, Structure 3, Geometry 4, Material 5, Load 6, Soils 8, Water 10. Molas: Water 7, Vertical springs 8, Hor. modulus 9.
+- Menu Analysis. Analítica: Vertical cap. 1, Settlement 2. Molas: Analysis 2, Dimensioning 3.
+- O botão "Edit No. k" dos solos não tem janela própria: clica-se na barra, em (180; 11).
+- A janela do solo tem uma caixa Search no painel de desenho; só a coluna da esquerda é preenchida.
+- Os seis apps de GEO5 dividem a tela: `C:\Users\User\geo5_testes\GEO5_EM_USO.lock`.
