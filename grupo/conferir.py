@@ -58,8 +58,13 @@ def molas(c, r, geo, par, notas):
         par("Tração máxima no grupo (kN)", tr, geo["tracao"], abs_=0.5)
     serv = [q for q in r["cargas"] if q["tipo"] == "service"]
     if serv:
-        par("Recalque máximo do bloco (mm)", max(q["recalque"] for q in serv), geo["recalque"], 1, abs_=0.11)
-        par("Deslocamento horizontal máximo (mm)", max(q["horizontal"] for q in serv), geo["horizontal"], 1, abs_=0.11)
+        rec, hor = max(q["recalque"] for q in serv), max(q["horizontal"] for q in serv)
+        if c["estrutura"]["forma"] == "geral":
+            notas.append(f"Na forma geral, o recalque e o deslocamento horizontal máximos não entram na comparação: o GEO5 dá {geo['recalque']} mm e {geo['horizontal']} mm, e o app, "
+                         f"nos cantos do bloco, {rec:.1f} mm e {hor:.1f} mm. O ponto em que o GEO5 mede esses valores não aparece no relatório dele.")
+        else:
+            par("Recalque máximo do bloco (mm)", rec, geo["recalque"], 1, abs_=0.11)
+            par("Deslocamento horizontal máximo (mm)", hor, geo["horizontal"], 1, abs_=0.11)
         par("Rotação máxima (°)", max(q["rotacao"] for q in serv), geo["rotacao"], 4, abs_=0.0006)
     w = r["pior"]
     par("ρ: taxa de armadura (%)", 100 * r["arm"]["rho"], geo["rho"], 3, abs_=0.002)

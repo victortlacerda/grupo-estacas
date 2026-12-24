@@ -21,8 +21,10 @@ def atende(b):
 
 def por_molas(c):
     g, d, m, mat, a, p = c["geometria"], c["estrutura"]["d"], c["molas"], c["material"], c["armadura"], c["planta"]
-    r = molas.resolver(p["estacas"], c["cargas"], d, g["l"], mat["Ecm"] * 1000, mat["G"] * 1000, m["kh_tab"], m["kv_tab"], m["kp"] * 1000,
-                       m["contorno"], m["ligacao"] == "fixed", True, c["Gcap"], (p["cx"], p["cy"]), t_bloco=g["t"])
+    # na forma geral o GEO5 usa o y digitado com o sinal trocado em relação às outras formas; as cargas agem no mesmo sentido
+    sy = -1 if c["estrutura"]["forma"] == "geral" else 1
+    r = molas.resolver([{**e, "y": sy * e["y"]} for e in p["estacas"]], c["cargas"], d, g["l"], mat["Ecm"] * 1000, mat["G"] * 1000, m["kh_tab"], m["kv_tab"], m["kp"] * 1000,
+                       m["contorno"], m["ligacao"] == "fixed", True, c["Gcap"], (p["cx"], sy * p["cy"]), t_bloco=g["t"])
     sec = concreto.Secao(d, a["n"], a["fi"], a["cob"], a["fi_t"], mat["fck"], a["fyk"], a["gama_c"], a["gama_s"], a["fywk"])
     # peso próprio da estaca: compressão que cresce com a profundidade
     w = c["Wp"] / len(p["estacas"]) / g["l"]
@@ -32,7 +34,7 @@ def por_molas(c):
             if w:
                 e["N"] = e["N"] + np.array(e["z"]) * w
         U = s["U"]
-        rec, hor, rot = molas.deslocamentos_maximos(U, p["contorno"])
+        rec, hor, rot = molas.deslocamentos_maximos(U, [(x, sy * y) for x, y in p["contorno"]])
         cargas.append({"nome": q["nome"], "tipo": q["tipo"], "F": s["F"], "recalque": rec * 1000, "horizontal": hor * 1000, "rotacao": math.degrees(rot), "u": U[:3] * 1000, "rot": np.degrees(U[3:]), "estacas": s["estacas"],
                        "Nmax": max(e["N"].max() for e in s["estacas"]), "Nmin": min(e["N"].min() for e in s["estacas"]),
                        "Mmax": max(e["M"].max() for e in s["estacas"]), "Vmax": max(e["V"].max() for e in s["estacas"])})

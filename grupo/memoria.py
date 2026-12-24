@@ -98,7 +98,7 @@ def passo_molas(d, c, r, figs):
         d.eq(eq)
         if m["kh_tipo"] in ("linear", "constant"):
             d.p(f"Ângulo de dispersão β = {br(m['beta'], 1)}°, portanto r = {br(dd + 2 * dd * math.tan(math.radians(m['beta'])))} m.")
-    d.p("O módulo de cada estaca depende da posição dela no grupo. Estaca de canto é a do vértice de um grupo retangular; de borda, a que fica no contorno do grupo; interna, a que fica dentro dele. "
+    d.p("O módulo de cada estaca depende da posição dela no grupo. Estaca de canto é a do vértice de um grupo retangular ou de forma geral; de borda, a que fica no contorno do grupo; interna, a que fica dentro dele. "
         "Os fatores são os do GEO5 (Spring Method); a mola da base não é reduzida.")
     pos = [x for x in ("canto", "borda", "interna") if any(q["posicao"] == x for q in c["planta"]["estacas"])]
     d.tab(["Posição", "Estacas", "Fator de kh", "Fator de kv"], [[x, sum(q["posicao"] == x for q in c["planta"]["estacas"]), br(RED_H[x]), br(RED_V[x])] for x in pos], titulo="Redução dos módulos pela posição da estaca")
@@ -126,7 +126,10 @@ def passo_molas(d, c, r, figs):
     d.h(1, "Equilíbrio do bloco")
     d.p("O deslocamento da cabeça de cada estaca sai do movimento de corpo rígido do bloco. Para a estaca no ponto (x; y):")
     d.eq(r"u_{x,i}=u_x-\varphi_z\,y_i,\qquad u_{y,i}=u_y+\varphi_z\,x_i,\qquad w_i=u_z-\varphi_x\,y_i-\varphi_y\,x_i")
-    d.p("O eixo y da locação aponta para baixo na planta, e por isso Mx positivo comprime as estacas de y negativo.")
+    if c["estrutura"]["forma"] == "geral":
+        d.p("Na forma geral, o GEO5 lê a coordenada y das estacas no mesmo sentido do eixo y das cargas, e por isso Mx positivo comprime as estacas de y positivo.")
+    else:
+        d.p("O eixo y da locação aponta para baixo na planta, e por isso Mx positivo comprime as estacas de y negativo.")
     d.p("A soma das rigidezes de todas as estacas, levadas ao ponto (0; 0) da base do bloco, dá o sistema de seis equações. As forças horizontais agem no topo do bloco e "
         f"por isso geram momento com o braço t = {br(g['t'])} m:")
     d.eq(r"\left(\sum_i \mathbf{B}_i^T\,\mathbf{K}_{cab,i}\,\mathbf{B}_i\right)\mathbf{U}=\mathbf{F}")

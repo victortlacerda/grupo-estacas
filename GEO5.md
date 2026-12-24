@@ -7,7 +7,11 @@ Tudo aqui saiu de relatórios do próprio GEO5, com a configuração Brasil.
 - Cada estaca tem 10 barras. kh e kv são lidos no meio da barra, com z a partir da cabeça da estaca.
 - kh age distribuído na largura d. kv vezes π·d·L da barra vai para o nó inferior.
 - Fatores pela posição da estaca: canto 1,00 kh e 0,75 kv; borda 0,50 e 0,50; interna 0,25 e 0,10. A mola da base kp não muda.
-- Só o bloco retangular tem estaca de canto. No círculo e no polígono, todas as do contorno são de borda.
+- Têm estaca de canto o bloco retangular e a forma geral (vértices da envoltória convexa das estacas). No círculo e no polígono, todas as do contorno são de borda.
+- Na forma geral, o bloco é a envoltória das estacas afastada de o + d/2. Canto com menos de 50° sai aparado.
+- Na forma geral o sinal de y se inverte: Mx positivo comprime as estacas de y positivo, ao contrário das outras formas. Conferido com o bloco em L.
+- Na forma geral, o recalque máximo do relatório (12,6 mm) não é o do canto do bloco (14,6 mm). Ponto de medida desconhecido.
+- A rotação máxima é a resultante de φx e φy; φz fica de fora.
 - As forças horizontais agem no topo do bloco. O eixo y da planta aponta para baixo, e Mx positivo comprime as estacas de y negativo.
 - Recalque, deslocamento e rotação máximos são dos cantos do bloco, só com cargas de serviço.
 - Rigidez à torção na cabeça: 0,092 do fator de kh vezes G·Jp/l. É um valor ajustado aos relatórios; a origem não aparece na ajuda.

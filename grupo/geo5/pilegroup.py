@@ -12,9 +12,12 @@ import re
 import time
 from pathlib import Path
 
-from pywinauto.controls.hwndwrapper import InvalidWindowHandle
+from pywinauto import win32functions
+from pywinauto.base_wrapper import ElementNotVisible
+from pywinauto.controls.hwndwrapper import HwndWrapper, InvalidWindowHandle
 
 from .. import analitica
+from ..molas import interp
 from . import driver as G
 from . import trava
 from .perfil_xml import gerar_xml
@@ -31,6 +34,35 @@ def _num(campo):
         return float(campo.parent().window_text().replace(".", "").replace(",", "."))
     except ValueError:
         return None
+
+
+if not hasattr(HwndWrapper, "_descendentes"):
+    HwndWrapper._descendentes = HwndWrapper.descendants
+
+    def _com_repeticao(self, **k):
+        """O GEO5 recria controles a toda hora; se um some no meio da leitura, lê de novo."""
+        for _ in range(12):
+            try:
+                return self._descendentes(**k)
+            except InvalidWindowHandle:
+                time.sleep(0.25)
+        return self._descendentes(**k)
+    HwndWrapper.descendants = _com_repeticao
+
+if not hasattr(win32functions, "_ocioso"):
+    win32functions._ocioso = win32functions.WaitGuiThreadIdle
+
+    def _com_paciencia(handle):
+        """Com o PC ocupado o GEO5 passa segundos sem responder: espera até um minuto antes de desistir."""
+        t0 = time.time()
+        while True:
+            try:
+                return win32functions._ocioso(handle)
+            except RuntimeError:
+                if time.time() - t0 > 60:
+                    raise
+                time.sleep(1)
+    win32functions.WaitGuiThreadIdle = _com_paciencia
 
 
 class Tela:
@@ -50,11 +82,15 @@ class Tela:
     def campos(self, w=None, ativos=True):
         return self._ctrl("TEnvTextInputControl", w, ativos)
 
+    @staticmethod
+    def _casa(t, texto):
+        return t == "OK" if texto == "OK" else t.startswith(texto)          # há também os botões "OK +"
+
     def botao(self, texto, w=None):
         for k in range(4):
             try:
                 for c in (w or self.g.main).descendants():
-                    if c.is_visible() and c.class_name() in ("TEnvButton", "TEnvRadioButton", "TEnvCheckBox") and c.window_text().replace("&", "").strip().startswith(texto):
+                    if c.is_visible() and c.class_name() in ("TEnvButton", "TEnvRadioButton", "TEnvCheckBox") and self._casa(c.window_text().replace("&", "").strip(), texto):
                         return c
                 return None
             except InvalidWindowHandle:
@@ -63,7 +99,7 @@ class Tela:
     def dialogo(self, espera=0.0):
         t0 = time.time()
         while True:
-            for w in self.g.app.windows():
+            for w in self.g.janelas():
                 try:
                     if w.is_visible() and w.handle != self.g.main.handle and w.class_name() not in ("TApplication", "#32768"):
                         return w
@@ -115,40 +151,129 @@ class Tela:
             return False
 
     def lista(self, k, item, w=None):
-        d = self._ctrl("TEnvDropDown", w)[k]
-        d.set_focus()
-        for tecla in ["{HOME}"] + ["{DOWN}"] * item:
-            d.type_keys(tecla, set_foreground=False)
-            time.sleep(0.2)
-        time.sleep(0.6)
+        """Escolhe o item da lista. Ela não informa o texto, então a imagem confere cada passo da tecla."""
+        def foto():
+            """Imagem da lista depois que ela parou de mudar."""
+            ant = None
+            for _ in range(25):
+                try:
+                    im = self._ctrl("TEnvDropDown", w)[k].capture_as_image().tobytes()
+                except (IndexError, ElementNotVisible, InvalidWindowHandle):
+                    im = None
+                if im is not None and im == ant:
+                    return im
+                ant = im
+                time.sleep(0.35)
+            raise G.ErroGeo5("Uma lista do GEO5 não se estabilizou")
+
+        def tecla(q):
+            d = self._ctrl("TEnvDropDown", w)[k]
+            d.set_focus()
+            time.sleep(0.15)
+            d.type_keys(q, set_foreground=False)
+            time.sleep(0.4)
+        tecla("{HOME}")
+        foto()
+        tecla("{HOME}")
+        antes = foto()
+        for _ in range(item):
+            for _ in range(3):
+                tecla("{DOWN}")
+                t0, agora = time.time(), foto()
+                while agora == antes and time.time() - t0 < 4:
+                    agora = foto()
+                if agora != antes:
+                    break
+            else:
+                raise G.ErroGeo5("Uma lista do GEO5 não aceitou a escolha")
+            antes = agora
+        time.sleep(0.3)
 
     def digitar(self, campo, v, casas=2):
         """Digita e relê a caixa: com o PC ocupado o GEO5 perde teclas."""
-        x = None
-        for _ in range(4):
+        x, recusa = None, None
+        for k in range(5):
+            espera = 0.3 * (k + 1)
             campo.click()
-            time.sleep(0.12)
+            time.sleep(0.12 * (k + 1))
             campo.type_keys("{HOME}+{END}{DEL}^a{BACKSPACE}" + (f"{v:.{casas}f}".replace(".", ",") if not isinstance(v, int) else str(v)) + "{TAB}", set_foreground=True)
-            time.sleep(0.3)
-            self.erro()
+            time.sleep(espera)
+            try:                                 # a recusa pode vir de uma tecla perdida: só vale se persistir
+                self.erro()
+                recusa = None
+            except G.ErroGeo5 as e:
+                recusa = e
+                time.sleep(0.3)
             x = _num(campo)
-            if x is None or abs(x - v) <= 0.501 * 10 ** -casas:
+            if recusa is None and self._perto(x, v, casas):
                 return
-        raise G.ErroGeo5(f"O GEO5 ficou com {x} num campo em que o app digitou {v}")
+        raise recusa or G.ErroGeo5(f"O GEO5 ficou com {x} num campo em que o app digitou {v}")
+
+    @staticmethod
+    def _perto(x, v, casas=2):
+        return x is not None and abs(x - v) <= 0.501 * 10 ** -casas
+
+    def preencher_campos(self, pares):
+        """Preenche vários campos ligados entre si e relê todos no fim, porque um pode ser recusado com a medida antiga do outro."""
+        for volta in range(4):
+            recusa = None
+            for campo, v in pares:
+                if volta and self._perto(_num(campo), v):
+                    continue
+                try:
+                    self.digitar(campo, v)
+                except G.ErroGeo5 as e:
+                    recusa = e
+            time.sleep(0.4)
+            try:
+                self.erro()
+            except G.ErroGeo5 as e:
+                recusa = recusa or e
+            if recusa is None and all(self._perto(_num(campo), v) for campo, v in pares):
+                return
+        raise recusa or G.ErroGeo5("O GEO5 não guardou todas as medidas digitadas: " + "; ".join(f"{_num(c)} no lugar de {v}" for c, v in pares if not self._perto(_num(c), v)))
 
     def digitar_texto(self, campo, v):
         campo.click()
         campo.type_keys("{HOME}+{END}{DEL}" + G._escapar(v) + "{TAB}", set_foreground=True)
         time.sleep(0.3)
 
-    def marcar(self, texto, sim, w=None):
-        import win32gui
-        b = self.botao(texto, w)
-        if b is None:
-            raise G.ErroGeo5(f"Não achei a opção {texto} no Pile Group")
-        if bool(win32gui.SendMessage(b.handle, 0xF0, 0, 0)) != sim:
-            b.click()
+    def opcao(self, texto, grupo, w):
+        """Marca um botão de opção e confere: o marcado é o que tem mais tinta no círculo."""
+        def tinta(b):
+            im = b.capture_as_image().convert("L")
+            im = im.crop((0, 0, min(16, im.width), im.height))
+            return sum(1 for p in im.getdata() if p < 130)
+        ts = {}
+        for _ in range(6):
+            self.botao(texto, w).click()
             time.sleep(0.5)
+            ts = {g: tinta(self.botao(g, w)) for g in grupo}
+            if all(ts[texto] > ts[g] for g in grupo if g != texto):
+                return
+        raise G.ErroGeo5(f"O GEO5 não aceitou a opção {texto} {ts}")
+
+    def marcar(self, texto, sim, w=None):
+        """Marca ou desmarca a caixa e confere pela imagem do quadradinho (e pelo estado que o Windows informa, quando informa)."""
+        import win32gui
+
+        def marcada(b):
+            im = b.capture_as_image().convert("L")
+            m = im.height // 2
+            tinta = sum(1 for p in im.crop((3, m - 4, 11, m + 4)).getdata() if p < 170)
+            return tinta > 6 or bool(win32gui.SendMessage(b.handle, 0xF0, 0, 0))
+        for k in range(6):
+            b = self.botao(texto, w)
+            if b is None:
+                raise G.ErroGeo5(f"Não achei a opção {texto} no Pile Group")
+            if not b.is_enabled():
+                time.sleep(0.6)
+                continue
+            if marcada(b) == bool(sim):
+                return
+            (b.click_input if k % 2 else b.click)()
+            time.sleep(0.7)
+        raise G.ErroGeo5(f"O GEO5 não aceitou a opção {texto}")
 
     def adicionar(self, linhas, titulo):
         """Botão Add do quadro e uma linha de valores por vez no diálogo, que continua aberto."""
@@ -199,18 +324,10 @@ def estrutura(t, c):
         esq = min(x.rectangle().left for x in cs)
         col = [[x for x in cs if (x.rectangle().left - esq < 30) == k] for k in (True, False)]
         pares = list(zip(col[0], ("bx", "by", "nx", "ny"))) + list(zip(col[1], ("d", "sx", "sy")))
-        feitos = []
-        for campo, k in pares:                  # recusa com as medidas ainda antigas: tenta de novo no fim
-            try:
-                t.digitar(campo, e[k])
-            except G.ErroGeo5:
-                feitos.append((campo, k))
-        for campo, k in feitos:
-            t.digitar(campo, e[k])
+        t.preencher_campos([(campo, e[k]) for campo, k in pares])
         return
     ordem = {"circular": ("r", "n", "d", "o"), "eliptica": ("a", "b", "n", "d", "o"), "poligonal": ("n1", "h", "n", "d", "o"), "geral": ("d", "o")}[e["forma"]]
-    for campo, k in zip(t.campos(), ordem):
-        t.digitar(campo, e[k])
+    t.preencher_campos([(campo, e[k]) for campo, k in zip(t.campos(), ordem)])
     if e["forma"] == "geral":
         t.adicionar(e["estacas"], "das estacas")
     else:
@@ -220,18 +337,28 @@ def estrutura(t, c):
 def geometria(t, c):
     g = c["geometria"]
     t.quadro("Geometry")
-    for campo, k in zip(t.campos(), ("hz", "h", "t", "l")):
-        t.digitar(campo, g[k])
+    t.preencher_campos([(campo, g[k]) for campo, k in zip(t.campos(), ("hz", "h", "t", "l"))])
 
 
 def _celulas(t, w, valores):
     """Células de valor do Editor of material: (tabela, linha, valor)."""
-    gs = t._ctrl("TEnvDataGrid", w)
     for g, lin, v in valores:
-        gs[g].click(coords=(360, 10 + 19 * lin))
-        time.sleep(0.25)
-        gs[g].type_keys(f"{v:.2f}".replace(".", ",") + "{ENTER}", set_foreground=True)
-        time.sleep(0.4)
+        texto = f"{v:.2f}".replace(".", ",")
+        for k in range(8):
+            gs = t._ctrl("TEnvDataGrid", w)
+            if len(gs) <= g:
+                time.sleep(0.4)
+                continue
+            try:
+                gs[g].click_input(coords=(360, 10 + 19 * lin))
+                time.sleep(0.3)
+                gs[g].type_keys("{HOME}+{END}{DEL}" + texto + "{ENTER}", set_foreground=False)   # o clique abre a célula com o cursor no meio do número
+            except ElementNotVisible:
+                time.sleep(0.4)
+                continue
+            time.sleep(0.5)
+            t.erro()
+            break
 
 
 def material(t, c):
@@ -277,23 +404,36 @@ def tabela(t, nome, tab, c):
     pts = pontos(tab, c["geometria"]["l"])
     if len(pts) == 1:
         pts.append((c["geometria"]["l"], pts[0][1]))
-    gr = t._ctrl("TEnvSelectionGrid")[0]
-    gr.set_focus()
-    gr.type_keys("{HOME}", set_foreground=True)
-    time.sleep(0.5)
-    ed = t.botao("Edit No")
-    if ed is not None:                          # o quadro já traz a linha da profundidade 0
+    def linha(teclas):
+        gr = t._ctrl("TEnvSelectionGrid")[0]
+        gr.set_focus()
+        gr.type_keys(teclas, set_foreground=True)
+        time.sleep(0.6)
+        b = t.botao("Edit No")
+        return (b, int(re.sub(r"\D", "", b.window_text()) or 0)) if b is not None else (None, 0)
+    _, n = linha("{END}")
+    for k in range(n):                          # linhas que o quadro já traz (profundidade 0 e a da ponta)
+        ed, i = linha("{HOME}" + "{DOWN}" * k)
+        if i != k + 1:
+            raise G.ErroGeo5(f"Não consegui escolher a linha {k + 1} do quadro {nome}")
         ed.click()
         w = t.dialogo(8)
         if w is None:
             raise G.ErroGeo5(f"A janela New value do quadro {nome} não abriu")
         time.sleep(0.4)
-        t.digitar(t.campos(w)[-1], pts[0][1])
-        t.botao("OK", w).click()
-        time.sleep(0.7)
-        t.erro()
-        pts = pts[1:]
-    t.adicionar(pts, f"New value do quadro {nome}")
+        cs = t.campos(w, False)
+        z, atual = (_num(cs[0]) if len(cs) > 1 and k else 0.0), _num(cs[-1])
+        v = interp(pts, z)
+        if atual is None or abs(atual - v) > 0.005:
+            t.digitar(cs[-1], v)
+            t.botao("OK", w).click()
+            time.sleep(0.7)
+            t.erro()
+        else:                                   # sem mudança o GEO5 deixa o OK apagado
+            t.fechar_dialogo()
+        pts = [q for q in pts if abs(q[0] - z) > 0.005]
+    if pts:
+        t.adicionar(pts, f"New value do quadro {nome}")
 
 
 def cargas(t, c):
@@ -306,8 +446,7 @@ def cargas(t, c):
         time.sleep(0.5)
         for campo, k in zip(t.campos(w)[1:], ("N", "Mx", "My", "Hx", "Hy", "Mz")):
             t.digitar(campo, q[k])
-        t.botao("service" if q["tipo"] == "service" else "design", w).click()
-        time.sleep(0.3)
+        t.opcao(q["tipo"], ("design", "service"), w)
         t.botao("Add", w).click()
         time.sleep(0.8)
         t.erro()
@@ -374,7 +513,7 @@ def preencher(g, c):
         m = c["molas"]
         if m["contorno"] == "flutuante":
             t.quadro("Vertical springs")
-            t.digitar(t.campos()[0], m["kp"] / 1000)
+            t.digitar(t.campos()[0], m["kp"])
             tabela(t, "Vertical springs", m["kv_tab"] or [(0, 0)], c)
         t.quadro("Hor. modulus")
         tabela(t, "Hor. modulus", m["kh_tab"], c)
@@ -434,9 +573,14 @@ def fator_da_ponta(t, c):
     for lista, v in ((1, nq), (2, c["capacidade"]["Nc"] if nq is None else None)):
         if v is None:
             continue
-        antes = len(t.campos())
+        t.lista(lista, 0)
+        n0 = len(t.campos())
         t.lista(lista, 1)
-        if len(t.campos()) <= antes:
+        time.sleep(0.6)
+        n1 = len(t.campos())
+        if n0 > n1:                            # a opção input é a que mostra o campo do valor
+            t.lista(lista, 0)
+        elif n0 == n1:
             raise G.ErroGeo5("O campo do coeficiente de capacidade da ponta não apareceu no quadro Vertical cap.")
         t.digitar(t.campos()[1], v)
 
@@ -545,6 +689,8 @@ def ler_relatorio(txt):
     r["cargas"] = [[_f(x) for x in p[-6:]] for p in ([x.strip() for x in ln.split("\t") if x.strip()] for ln in txt.splitlines()) if len(p) >= 9 and p[0].isdigit() and p[-7] in ("Design", "Service")]
     n = r"(-?[\d.,]+)"
     r["estacas"] = [[_f(x) for x in m] for m in re.findall(rf"\npile [\d \-]+\t{n}\t{n}\t{n}\t{n}\t{n}\t{n}", txt)]
+    if "Coordinates of piles" in txt and "Direction" in txt:       # forma geral: a tabela de esforços sai com o y trocado
+        r["estacas"] = [[x, -y, *resto] for x, y, *resto in r["estacas"]]
     return r
 
 

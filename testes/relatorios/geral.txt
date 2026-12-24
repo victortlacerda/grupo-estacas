@@ -1,0 +1,138 @@
+﻿	
+	
+	
+	
+	
+	
+	
+	
+	
+Verification of pile group
+Input data
+Data :	21/12/2026
+Settings
+Brasil
+Materials and standards
+Concrete structures :	NBR 6118-2014
+Partial factor on concrete :	1,40
+Circle pile shear :	simplified method
+Steel structures :	EN 1993-1-1 (EC3)
+Partial factor on bearing capacity of steel cross section :	γM0 = 1,00
+Construction
+				
+				
+Pile diameter	d	=	1,00	m
+Cap overlap	o	=	1,00	m
+Coordinates of piles
+No.	x [m]	y [m]	α [°]	Direction
+1	-4,00	-3,00	0,00	in direction to origin
+2	0,00	-3,00	0,00	in direction to origin
+3	4,00	-3,00	0,00	in direction to origin
+4	-4,00	1,00	0,00	in direction to origin
+5	0,00	1,00	0,00	in direction to origin
+6	-4,00	5,00	0,00	in direction to origin
+Geometry
+				
+				
+Depth from ground surface	hz	=	2,00	m
+Pile head offset	h	=	0,50	m
+Thickness of pile cap	t	=	1,00	m
+Length of piles	l	=	10,00	m
+Efficiency of pile group	ηg 	=	1,00	
+Material of structure
+Unit weight γ = 25,00 kN/m3
+Analysis of concrete structures carried out according to the standard NBR 6118-2014.
+
+Concrete: C25 (user-defined)
+Cylinder compressive strength	fck	=	25,00	MPa
+Tensile strength	fct,m	=	2,56	MPa
+Elasticity modulus	Ecm	=	24150,00	MPa
+Shear modulus	G	=	10062,00	MPa
+Longitudinal reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Transverse reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Horizontal modulus of subsoil reaction
+Depth	kh
+[m]	[MN/m3]
+0.00 	0.00 
+10.00 	10.00 
+Determination of vertical springs
+Spring on the base kp = 200,00 MN/m.
+Shear modulus of subsoil reaction 
+Depth	kv
+[m]	[MN/m3]
+0.00 	0.00 
+10.00 	10.00 
+Load
+No.	Load		Name	Type	N	Mx	My	Hx	Hy	Mz
+	new	change			[kN]	[kNm]	[kNm]	[kN]	[kN]	[kNm]
+1	Yes		Load No. 1	Design	12000,00	1000,00	2000,00	500,00	300,00	400,00
+2	Yes		Load No. 2	Service	9000,00	700,00	1500,00	350,00	200,00	250,00
+Global settings
+Analysis type : spring method
+Boundary conditions : floating piles - input the stiffness of springs
+Connection piles / pile cap : fixed
+Modulus of reaction : input by distribution
+Analysis results
+Maximum internal forces (all load cases)
+Maximum compressive force	=	-4144,16	kN
+Minimum compressive force	=	-154,45	kN
+Max. bending moment	=	395,10	kNm
+Max. shear force	=	160,40	kN
+
+Maximum displacements (only service load cases)
+Max. settlement	=	12,6	mm
+Maximum horizontal displacement of pile cap	=	14,6	mm
+Max. rotation of pile cap	=	9,3E-02	°
+Maximum internal forces on piles
+Pile	Coordinates		Nmax	Nmin	Mmax	Qmax
+	X [m]	Y [m]	[kN]	[kN]	[kNm]	[kN]
+pile 1	-4,00	3,00	-273,13	-154,45	306,12	135,13
+pile 2	0,00	3,00	-1931,86	-1173,65	203,49	78,86
+pile 3	4,00	3,00	-4144,16	-2208,15	395,10	160,40
+pile 4	-4,00	-1,00	-1487,76	-917,52	105,74	56,95
+pile 5	0,00	-1,00	-3221,60	-1906,61	131,72	65,16
+pile 6	-4,00	-5,00	-3140,03	-1685,14	148,95	90,67
+Verification No. 1 
+Dimensioning of piles - input data
+Analysis carried out with an automatic selection of the most unfavorable LC.
+Reinforcement designed for all piles in the group.
+Verification of cross section in bending and compression:
+Most severe load case No. 1. (Load No. 1)
+Pile diameter: d=1,00m
+Reinforcement - 16 pc bars 20,0 mm; cover 50,0 mm
+Type of structure (reinforcement ratio) : column
+Reinforcement ratio ρ = 0,640 % > 0,400 % = ρmin
+Load : NSd = 4144,16 kN (compression) ; MSd = 395,10 kNm
+Bearing capacity : NRd = 10101,08 kN; MRd = 963,03 kNm
+Designed pile reinforcement is SATISFACTORY
+Verification of cross section in shear:
+Most severe load case No. 1. (Load No. 1)
+Shear reinf. - profile 8,0 mm; spacing 200,0 mm
+Asw = 2 x 251,3 = 502,7 mm2
+Ultimate shear force: VRd = 698,02 kN > 160,40 kN = VEd
+Cross-section is SATISFACTORY.
+only minimal shear reinforcement
+Distribution of forces on construction
+Depth	Shear force	Bending moment	Normal force	Normal force
+[m]	Q [kN]	M [kNm]	N [kN] (tension)	N [kN] (compression)
+0.00 	160.40 	395.10 	-223.86 	-4144.16 
+1.00 	151.18 	239.48 	-223.40 	-4135.57 
+2.00 	127.17 	100.84 	-221.56 	-4101.60 
+3.00 	93.61 	118.32 	-217.94 	-4034.55 
+4.00 	55.79 	146.31 	-212.58 	-3935.41 
+5.00 	18.81 	148.95 	-205.55 	-3805.13 
+6.00 	28.59 	129.37 	-196.88 	-3644.62 
+7.00 	40.37 	96.62 	-186.62 	-3454.69 
+8.00 	42.38 	56.75 	-174.81 	-3236.08 
+9.00 	32.25 	17.86 	-161.48 	-2989.44 
+10.00 	0.00 	0.00 	-154.45 	-2859.18 
+Reinforcement drawing
+
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]

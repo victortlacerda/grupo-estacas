@@ -29,7 +29,7 @@ def dist_seg(p, a, b):
 
 def posicoes(pts, curvo=False):
     """Posição da estaca no grupo: canto (vértice do contorno das estacas), borda (sobre um lado) ou interna.
-    Em bloco circular ou elíptico (curvo) o GEO5 trata todas as estacas do contorno como de borda."""
+    No círculo, na elipse e no polígono regular (curvo) o GEO5 trata todas as estacas do contorno como de borda."""
     h = _hull(pts)
     if len(h) < 3:                      # estacas em linha: as das pontas são cantos
         return ["canto" if any(math.dist(p, q) < 1e-4 for q in h) or len(pts) < 3 else "borda" for p in pts]
@@ -101,7 +101,16 @@ def geral(e):
     for p, q, r in zip(h[-1:] + h[:-1], h, h[1:] + h[:1]):
         n1, n2 = ((q[1] - p[1]) / math.dist(p, q), (p[0] - q[0]) / math.dist(p, q)), ((r[1] - q[1]) / math.dist(q, r), (q[0] - r[0]) / math.dist(q, r))
         k = f / (1 + n1[0] * n2[0] + n1[1] * n2[1])
-        out.append((q[0] + (n1[0] + n2[0]) * k, q[1] + (n1[1] + n2[1]) * k))
+        bx, by = (n1[0] + n2[0]) * k, (n1[1] + n2[1]) * k
+        t, lim = math.hypot(bx, by), f / math.sin(math.radians(25))
+        if t > lim * 1.0001:            # canto com menos de 50°: o GEO5 apara a ponta do bloco
+            sen = f / t                 # seno de metade do ângulo do canto
+            w = (t - lim) * sen / math.sqrt(1 - sen * sen)
+            ux, uy = bx / t, by / t
+            m = (q[0] + ux * lim, q[1] + uy * lim)
+            out += [(m[0] + uy * w, m[1] - ux * w), (m[0] - uy * w, m[1] + ux * w)]
+        else:
+            out.append((q[0] + bx, q[1] + by))
     return out, pts
 
 

@@ -47,3 +47,11 @@ def test_relatorio(caso_):
     for x in m["linhas"]:
         print(x["nome"], round(x["manual"], 3), x["geo5"], None if x["dif"] is None else round(x["dif"], 2), x["ok"])
     assert m["confere"], m["fora"]
+
+
+@pytest.mark.parametrize("arq,exemplo", [("geral", "5_forma_geral"), ("circular2", "4_circular")])
+def test_exemplo_completo(arq, exemplo):
+    """Rodadas feitas pelo próprio app no GEO5."""
+    c = caso.normalizar(json.loads((RAIZ / f"exemplos/{exemplo}.json").read_text(encoding="utf-8")))
+    m = conferir.comparar(c, calculo.calcular(c), ler_relatorio(abrir(RAIZ / f"testes/relatorios/{arq}.txt")))
+    assert m["confere"], m["fora"]

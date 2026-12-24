@@ -76,7 +76,7 @@ def gerar_xml(c, destino):
         for k, (chave, atrib) in enumerate(((P["recalque"], {"Comment": "Settlement analysis", "Enum": RECALQUE_EOED,
                                                               "EnumComment": "input E\\_oed\\-"}),
                                             (P["Eoed"], {"Comment": "Oedometric modulus",
-                                                         "Float": numE(cm["Eoed"] / 1000.0, "Stress_MPa")}))):
+                                                         "Float": numE(cm["Eoed"], "Stress_MPa")}))):
             if chave not in pr:
                 prs.insert(i_tipo + 1 + k, ET.Element("Param", {"GUID": chave, **atrib}))
         solos.append(s)

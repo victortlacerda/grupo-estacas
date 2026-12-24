@@ -102,12 +102,12 @@ class Estaca:
 
 
 def deslocamentos_maximos(U, contorno):
-    """Recalque e deslocamento horizontal máximos nos cantos do bloco (m) e maior rotação (rad)."""
+    """Recalque e deslocamento horizontal máximos nos cantos do bloco (m) e rotação resultante de φx e φy, como no GEO5 (rad)."""
     uz, uh = [], []
     for x, y in contorno:
         uz.append(U[2] - U[3] * y - U[4] * x)
         uh.append(math.hypot(U[0] + U[5] * y, U[1] + U[5] * x))
-    return max(uz), max(uh), float(max(abs(U[3:])))
+    return max(uz), max(uh), float(math.hypot(U[3], U[4]))
 
 
 def resolver(estacas, cargas, d, l, E, G, kh, kv, kp, contorno="flutuante", rigida=True, reduz=True, peso_bloco=0.0,

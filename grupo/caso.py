@@ -75,7 +75,7 @@ def _estrutura(c):
         raise ErroCaso("Estacas fora do bloco: " + ", ".join(map(str, fora)))
     area, cx, cy = E.area_centro(pol)
     area = E.area_exata(e) or area
-    pos = E.posicoes(est, e["forma"] != "retangular")
+    pos = E.posicoes(est, e["forma"] in ("circular", "eliptica", "poligonal"))
     xs, ys = [p[0] for p in pol], [p[1] for p in pol]
     c["planta"] = {"contorno": pol, "area": area, "cx": cx, "cy": cy, "esp": esp, "Bx": max(xs) - min(xs), "By": max(ys) - min(ys),
                    "estacas": [{"n": i + 1, "x": x, "y": y, "posicao": p} for i, ((x, y), p) in enumerate(zip(est, pos))]}
