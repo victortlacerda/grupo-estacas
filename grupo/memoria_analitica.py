@@ -100,12 +100,12 @@ def nao_drenado(d, c, r):
     _carga(d, c, r)
     if s:
         d.h(1, "Recalque do grupo")
-        d.p(f"O recalque é o de uma sapata equivalente do tamanho do bloco, a 2/3 do comprimento da estaca no solo. A base dela fica {br(s['prof'])} m abaixo do topo desse trecho, "
+        d.p(f"O recalque é o de uma sapata equivalente com o contorno externo do grupo de estacas, B = {br(s['B'])} m por L = {br(s['L'])} m, a 2/3 do comprimento da estaca no solo. A base dela fica {br(s['prof'])} m abaixo do topo desse trecho, "
             f"em z = {br(s['zf'])} m do terreno original:")
-        d.eq(rf"\sigma=\frac{{V}}{{b_x\,b_y}}=\frac{{{tx(s['N'])}}}{{{tx(b['bx'])}\times{tx(b['by'])}}}={tx(s['sig'])}\;\mathrm{{kPa}}")
-        d.p("A tensão em profundidade segue Boussinesq sob o centro da área carregada. A profundidade é corrigida pelo embutimento da sapata (coeficiente κ1), com d igual à profundidade da sapata equivalente:")
+        d.eq(rf"\sigma=\frac{{V}}{{B\,L}}=\frac{{{tx(s['N'])}}}{{{tx(s['B'])}\times{tx(s['L'])}}}={tx(s['sig'])}\;\mathrm{{kPa}}")
+        d.p("A tensão em profundidade segue Boussinesq. A profundidade é corrigida pelo embutimento da sapata (coeficiente κ1), com d igual à profundidade da sapata equivalente:")
         d.eq(rf"z_r=\kappa_1\,z,\qquad \kappa_1=1+0{{,}}35\arctan\frac{{1{{,}}55\,d}}{{z}},\qquad d={tx(s['prof'])}\;\mathrm{{m}}")
-        d.p("A soma para na zona de influência, onde a tensão cai a 10 % da geostática original:")
+        d.p("A zona de influência vai até onde a tensão sob o centro cai a 10 % da geostática original. O recalque usa a tensão sob o ponto característico, a 0,37·B e 0,37·L do centro, onde a sapata rígida e a flexível recalcam o mesmo. A soma para quando essa tensão cai a 10 % da geostática:")
         d.eq(r"s=\sum_i \frac{\sigma_{z,i}\,h_i}{E_{oed,i}}")
         ls = s["linhas"]
         k = max(1, math.ceil(len(ls) / 12))
@@ -115,6 +115,6 @@ def nao_drenado(d, c, r):
             H = sum(x[1] for x in g)
             lin.append([br(g[0][0] - g[0][1] / 2), br(H), br(sum(x[2] * x[1] for x in g) / H), br(sum(x[3] * x[1] for x in g) / H), br(H / sum(x[1] / x[4] for x in g), 1), br(1000 * sum(x[5] for x in g))])
         if lin:
-            d.tab(["z sob a sapata (m)", "h (m)", "σz média (kPa)", "σ geostática (kPa)", "Eoed (MPa)", "s (mm)"], lin, "Subcamadas de 5 cm agrupadas.", "Recalque por faixa de profundidade")
-        d.p(f"A zona de influência tem {br(s['h'])} m e o recalque do grupo é de {br(s['s'] * 1000, 1)} mm.")
+            d.tab(["z sob a sapata (m)", "h (m)", "σz no ponto característico (kPa)", "σ geostática (kPa)", "Eoed (MPa)", "s (mm)"], lin, "Subcamadas de 10 cm, com a tensão na base de cada uma, agrupadas.", "Recalque por faixa de profundidade")
+        d.p(f"A zona de influência sob o centro tem {br(s['h'])} m, e o recalque do grupo é de {br(s['s'] * 1000, 1)} mm.")
     return ["ufc"]

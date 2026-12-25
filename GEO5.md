@@ -34,3 +34,9 @@ Tudo aqui saiu de relatórios do próprio GEO5, com a configuração Brasil.
 - O botão "Edit No. k" dos solos não tem janela própria: clica-se na barra, em (180; 11).
 - A janela do solo tem uma caixa Search no painel de desenho; só a coluna da esquerda é preenchida.
 - Os seis apps de GEO5 dividem a tela: `C:\Users\User\geo5_testes\GEO5_EM_USO.lock`.
+
+## Recalque em solo não drenado (conferido com 11 relatórios)
+
+- A sapata equivalente tem o contorno externo das estacas (de face a face), e não o tamanho do bloco.
+- Zona de influência h: tensão sob o centro, com κ1, até 10 % de σor. Diferença de até 0,3 %.
+- Recalque: tensão no ponto característico (0,37 B; 0,37 L), em subcamadas de 10 cm com a tensão na base de cada uma. Diferença de até 1,4 %. A regra das subcamadas foi deduzida dos relatórios, porque a ajuda do GEO5 não a descreve.

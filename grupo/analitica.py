@@ -154,7 +154,10 @@ def _canto(p, a, b, z):
 
 
 def fundacao_equivalente(c, bl):
-    """Recalque em solo não drenado: sapata equivalente a 2/3 do comprimento, módulo edométrico, zona de influência de 10 % de σor."""
+    """Recalque em solo não drenado: sapata equivalente a 2/3 do comprimento, com o contorno externo do grupo de estacas.
+
+    A zona de influência (10 % de σor) sai da tensão sob o centro; o recalque, da tensão sob o ponto característico
+    (0,37 B e 0,37 L do centro), somada em subcamadas de 10 cm com a tensão na base de cada uma. Conferido com 11 relatórios do GEO5."""
     g = c["geometria"]
     serv = [q["N"] for q in c["cargas"] if q["tipo"] == "service"]
     if not serv:
@@ -162,18 +165,29 @@ def fundacao_equivalente(c, bl):
     prof = (g["z_ponta"] - max(g["z_cab"], g["hz"])) * 2 / 3
     zf = max(g["z_cab"], g["hz"]) + prof
     N = max(serv) + c["Gcap"] + c["Wp"]
-    B, L = bl["bx"], bl["by"]
+    d = c["estrutura"]["d"]
+    X, Y = [e["x"] for e in c["planta"]["estacas"]], [e["y"] for e in c["planta"]["estacas"]]
+    B, L = max(X) - min(X) + d, max(Y) - min(Y) + d
     q = N / (B * L)
-    k1 = lambda z: 1 + 0.35 * math.atan(1.55 * prof / z)  # noqa: E731
-    sz = lambda z: 4 * _canto(q, B / 2, L / 2, max(k1(z) * z, 1e-9)) if z > 0 else q  # noqa: E731
-    h, dz, s, linhas = 0.0, 0.05, 0.0, []
-    while h < 200 and sz(h + dz) > 0.1 * sigma_ef(c, zf + h + dz):
-        zm = h + dz / 2
-        E_ = camada(c, zf + zm)["Eoed"]
-        ds = sz(zm) * dz / (E_ * 1000)
-        linhas.append((zm, dz, sz(zm), sigma_ef(c, zf + zm), E_, ds))
-        s, h = s + ds, h + dz
-    return {"zf": zf, "prof": prof, "N": N, "sig": q, "h": h, "s": s, "linhas": linhas}
+
+    def sz(z, u):
+        """Tensão no ponto a u.B e u.L de dois lados da sapata, com a profundidade corrigida por κ1."""
+        if z <= 0:
+            return q
+        zr = z * (1 + 0.35 * math.atan(1.55 * prof / z))
+        return sum(_canto(q, a * B, b * L, zr) for a in (u, 1 - u) for b in (u, 1 - u))
+
+    lim = lambda z: 0.1 * sigma_ef(c, zf + z)  # noqa: E731
+    h = 0.0
+    while h < 200 and sz(h + 0.01, 0.5) > lim(h + 0.01):
+        h += 0.01
+    z, dz, s, linhas = 0.0, 0.1, 0.0, []
+    while z < 200 and sz(z + dz, 0.87) > lim(z + dz):
+        E_, t = camada(c, zf + z + dz / 2)["Eoed"], sz(z + dz, 0.87)
+        ds = t * dz / (E_ * 1000)
+        linhas.append((z + dz / 2, dz, t, sigma_ef(c, zf + z + dz / 2), E_, ds))
+        s, z = s + ds, z + dz
+    return {"zf": zf, "prof": prof, "N": N, "sig": q, "B": B, "L": L, "h": h, "s": s, "linhas": linhas}
 
 
 def calcular(c):
