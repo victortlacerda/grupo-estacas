@@ -36,6 +36,8 @@ Formas do bloco: retangular, circular, elíptica, polígono regular e geral, por
 - O GEO5 recusa estaca a menos de 1,5d ou a mais de 6d da vizinha. O programa avisa e segue só com o cálculo manual.
 - A solução analítica usa só a carga vertical.
 - A configuração Brasil do GEO5 traz a eficiência de La Barré e fator de segurança 2,00. Com outra eficiência, a capacidade do grupo não entra na comparação.
+- No bloco de forma geral, o recalque e o deslocamento horizontal máximos do GEO5 são medidos em um ponto que o relatório dele não informa. Por isso eles aparecem como nota, fora da comparação. Os esforços nas estacas são comparados normalmente.
+- O recalque em solo drenado foi conferido para estacas com comprimento de 5 a 50 diâmetros.
 - A opção de microestacas (spring method, micropiles) não foi incluída.
 
 ## Testes
