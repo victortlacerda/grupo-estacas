@@ -1,0 +1,140 @@
+﻿	
+	
+	
+	
+	
+	
+	
+	
+	
+Verification of pile group
+Input data
+Data :	21/12/2026
+Settings
+Brasil
+Materials and standards
+Concrete structures :	NBR 6118-2014
+Partial factor on concrete :	1,40
+Circle pile shear :	simplified method
+Steel structures :	EN 1993-1-1 (EC3)
+Partial factor on bearing capacity of steel cross section :	γM0 = 1,00
+Pile Group
+Verification methodology :	Safety factors (ASD)
+Analysis for drained conditions :	NAVFAC DM 7.2
+Analysis for undrained conditions :	UFC 3-220-01A
+Efficiency of pile group :	La Barré (CSN 73 1002)
+Safety factors			
+Permanent design situation			
+Safety factor :	SFcp =	2,00	[–]
+Soil parameters
+Argila					
+Unit weight :	γ	=	18,50	kN/m3	
+Oedometric modulus :	Eoed	=	8,00	MPa	
+Saturated unit weight :	γsat	=	20,00	kN/m3	
+Pile skin friction  :	δ	=	14,00	°	
+Coefficient of lateral stress  :	K	=	1,00		
+Angle of internal friction :	φef	=	21,00	°	
+ 
+Areia					
+Unit weight :	γ	=	17,50	kN/m3	
+Oedometric modulus :	Eoed	=	40,00	MPa	
+Saturated unit weight :	γsat	=	19,50	kN/m3	
+Pile skin friction  :	δ	=	21,00	°	
+Coefficient of lateral stress  :	K	=	1,20		
+Angle of internal friction :	φef	=	32,00	°	
+
+ 
+Construction
+				
+				
+Width of pile cap	bx	=	12,00	m
+	by	=	8,00	m
+Pile diameter	d	=	1,00	m
+Number of piles	nx	=	3	
+	ny	=	2	
+Spacing of piles	sx	=	4,00	m
+	sy	=	4,00	m
+Geometry
+				
+				
+Depth from ground surface	hz	=	2,00	m
+Pile head offset	h	=	0,50	m
+Thickness of pile cap	t	=	1,00	m
+Length of piles	l	=	10,00	m
+Material of structure
+Unit weight γ = 25,00 kN/m3
+Analysis of concrete structures carried out according to the standard NBR 6118-2014.
+
+Concrete: C25 (user-defined)
+Cylinder compressive strength	fck	=	25,00	MPa
+Tensile strength	fct,m	=	2,56	MPa
+Elasticity modulus	Ecm	=	24150,00	MPa
+Shear modulus	G	=	10062,00	MPa
+Longitudinal reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Transverse reinforcement: CA-50
+Yield strength	fyk	=	500,00	MPa
+Geological profile and assigned soils
+No.	Thickness of layer	Depth	Assigned soil	Pattern
+	t [m]	z [m]		
+1	6,00	0,00 .. 6,00	Argila	
+2	-	6,00 .. ∞	Areia	
+Load
+No.	Load		Name	Type	N	Mx	My	Hx	Hy	Mz
+	new	change			[kN]	[kNm]	[kNm]	[kN]	[kN]	[kNm]
+1	Yes		Load No. 1	Design	4500,00	0,00	0,00	0,00	0,00	0,00
+2	Yes		Load No. 2	Service	3000,00	0,00	0,00	0,00	0,00	0,00
+Global settings
+Analysis type : analytical solution
+Type of soil : cohesionless soil
+Settings of the stage of construction
+Design situation : permanent
+Verification No. 1 
+Analysis of bearing capacity - input data
+Analysis carried out with an automatic selection of the most unfavorable load cases.
+Factor determining critical depth : : kdc = 15,00
+Coefficient of bearing capacity : Nq = 14,00
+Bearing capacity coefficient Nc was calculated.
+Analysis of bearing capacity of pile group in cohesionless soils
+Max. vertical force includes self-weight of pile cap.
+Pile skin bearing capacity	Rs	=	1087,95	kN
+Pile base bearing capacity	Rb	=	1872,00	kN
+Vertical bearing capacity of single pile	Rc	=	2959,94	kN
+Vertical bearing capacity of pile group	Rg	=	14528,27	kN
+Maximum vertical force	Vd	=	6900,00	kN
+Safety factor = 2,11 > 2,00
+
+Vertical bearing capacity of pile group is SATISFACTORY
+Verification No. 1 
+Analysis of load settlement curve - input data
+Layer	Origin	End	Es
+No.	[m]	[m]	[MPa]
+1	0,00	4,00	5,00
+2	4,00	9,50	30,00
+Maximum pile settlement slim = 25,0 mm
+Analysis of load settlement curve - partial results
+Correction factor for pile compressibility	Ck	=	0,96	
+Correction factor for Poisson's ratio of soil	Cv	=	0,83	
+Сorrection factor for stiffness of bearing stratum	Cb	=	1,95	
+Base-load proportion for incompressible pile	β0	=	0,11	
+Proportion of applied load transferred to pile base	β	=	0,17	
+ 				
+Influence coefficients of settlement :				
+Basic - dependent on ratio l/d	I0	=	0,15	
+Correction factor for pile compressibility	Rk	=	1,02	
+Correction factor for finite depth of layer on a rigid base	Rh	=	1,00	
+Correction factor for Poisson's ratio of soil	Rv	=	0,93	
+Analysis of settlement of pile group in cohesionless soils
+Max. vertical force includes self-weight of pile cap.
+Group settlement factor	gf	=	2,83	
+Load at the onset of mobilization of skin friction	Ryu	=	7056,97	kN
+The settlement for the force Ryu 	sy	=	25,0	mm
+Total resistance	Rc	=	7056,97	kN
+Maximum settlement	slim	=	25,0	mm
+The settlement for maximum service load V = 5400,00 kN is 19,1 mm.
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]
+	1
+[GEO5 - Pile Group (32 bit) | version 5.2024.122.0 | Copyright © 2024 Fine spol. s r.o. All Rights Reserved | www.finesoftware.eu]

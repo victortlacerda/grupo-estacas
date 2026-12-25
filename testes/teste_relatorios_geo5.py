@@ -49,7 +49,8 @@ def test_relatorio(caso_):
     assert m["confere"], m["fora"]
 
 
-@pytest.mark.parametrize("arq,exemplo", [("geral", "5_forma_geral"), ("circular2", "4_circular")])
+@pytest.mark.parametrize("arq,exemplo", [("geral", "5_forma_geral"), ("circular2", "4_circular"), ("retangular2", "1_molas"), ("drenado2", "2_drenado"),
+                                         ("nao_drenado2", "3_nao_drenado")])
 def test_exemplo_completo(arq, exemplo):
     """Rodadas feitas pelo próprio app no GEO5."""
     c = caso.normalizar(json.loads((RAIZ / f"exemplos/{exemplo}.json").read_text(encoding="utf-8")))

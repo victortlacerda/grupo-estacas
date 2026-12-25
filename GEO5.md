@@ -46,3 +46,4 @@ Tudo aqui saiu de relatórios do próprio GEO5, com a configuração Brasil.
 - β0 e I0 de `grupo/poulos.py` foram tirados do próprio GEO5, com l/d = 5; 7,5; 10; 12,5; 15; 20; 25; 30; 40 e 50 e rigidez K = 1610. Abaixo de l/d = 5 não houve conferência.
 - Ck, Rk, Cb, Cν e Rν continuam lidos das figuras. A resistência no recalque máximo fica até 3 % acima do GEO5.
 - O GEO5 corta sy na primeira casa decimal.
+- O quadro Settlement às vezes abre com o resultado por cima da tabela Modulus Es, e o que se digita se perde. Sair para o Vertical cap. e voltar arruma. A conferência do relatório compara os Es lidos com os do caso.

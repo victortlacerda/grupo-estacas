@@ -139,7 +139,7 @@ async function rodar(geo5) {
       if (e.erro) throw new Error(e.erro);
       const r = e.resultado; $("msg-rodar").innerHTML = r.ok ? '<span class="ok">Pronto. O grupo atende.</span>' : '<span class="nok">Pronto. O grupo não atende; veja a memória.</span>';
       $("arquivos").innerHTML = "<p>" + Object.entries(r.arquivos).map(([k, v]) => `<a href="${v}" target="_blank">Memória em ${k.toUpperCase()}</a>`).join(" · ") + `</p><p class="dica">Pasta: ${esc(r.pasta)}</p>`;
-      if (r.comparacao) $("comparacao").innerHTML = `<h2>Comparação com o GEO5</h2><table><thead><tr><th>Grandeza</th><th>Manual</th><th>GEO5</th><th>Diferença</th></tr></thead><tbody>${r.comparacao.linhas.map((l) => `<tr><td>${esc(l.nome)}</td><td>${br(l.manual, l.casas)}</td><td>${br(l.geo5, l.casas)}</td><td class="${l.ok ? "ok" : "nok"}">${l.dif == null ? "–" : br(l.dif, 1) + " %"}</td></tr>`).join("")}</tbody></table>`;
+      if (r.comparacao) $("comparacao").innerHTML = `<h2>Comparação com o GEO5</h2><table><thead><tr><th>Grandeza</th><th>Manual</th><th>GEO5</th><th>Diferença</th></tr></thead><tbody>${r.comparacao.linhas.map((l) => `<tr><td>${esc(l.nome)}</td><td>${br(l.manual, l.casas)}</td><td>${br(l.geo5, l.casas)}</td><td class="${l.ok ? "ok" : "nok"}">${l.dif == null ? "–" : br(Math.abs(l.dif) < 0.05 ? 0 : l.dif, 1) + " %"}</td></tr>`).join("")}</tbody></table>`;
       break;
     }
   } catch (e) { $("msg-rodar").innerHTML = `<span class="nok">${esc(e.message)}</span>`; }

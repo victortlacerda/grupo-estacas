@@ -554,14 +554,22 @@ def analisar(t, c, foto):
     foto("capacidade")
     t.quadro("Settlement", 2, foto)
     if c["analise"] == "nao_coesivo":
-        for volta in range(2):                  # a tabela às vezes perde a primeira linha digitada
-            for i, cm in enumerate(trechos(c)):
-                gr = t._ctrl("TEnvDataGrid")[0]
-                gr.click(coords=(90, 48 + 19 * i))
-                time.sleep(0.3)
-                gr.type_keys(f"{cm['Es']:.2f}".replace(".", ",") + "{ENTER}", set_foreground=True)
-                time.sleep(0.4)
-                t.erro()
+        for _ in range(4):                      # às vezes o quadro abre com o resultado por cima da tabela; reabrir arruma
+            gr = t._ctrl("TEnvDataGrid")
+            if gr and gr[0].rectangle().height() > 60:
+                break
+            t.quadro("Vertical cap", 1, foto)
+            t.quadro("Settlement", 2, foto)
+            time.sleep(1)
+        else:
+            raise G.ErroGeo5("A tabela Modulus Es do quadro Settlement não apareceu")
+        for i, cm in enumerate(trechos(c)):
+            gr = t._ctrl("TEnvDataGrid")[0]
+            gr.click_input(coords=(100, 48 + 19 * i))
+            time.sleep(0.4)
+            gr.type_keys("{HOME}+{END}{DEL}" + f"{cm['Es']:.2f}".replace(".", ",") + "{ENTER}", set_foreground=False)
+            time.sleep(0.6)
+            t.erro()
         t.digitar(t.campos()[0], cap["slim"], 1)
     foto("resultado")
 
