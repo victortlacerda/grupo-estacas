@@ -55,3 +55,18 @@ def test_exemplo_completo(arq, exemplo):
     c = caso.normalizar(json.loads((RAIZ / f"exemplos/{exemplo}.json").read_text(encoding="utf-8")))
     m = conferir.comparar(c, calculo.calcular(c), ler_relatorio(abrir(RAIZ / f"testes/relatorios/{arq}.txt")))
     assert m["confere"], m["fora"]
+
+
+# l, Ryu, sy, resistência no recalque máximo (600 mm), lidos na tela Settlement do GEO5
+SERIE = [(5, 1305.01, 8.1, 6495.12), (7.5, 3738.29, 19.2, 11652.55), (12.5, 11525.94, 43.7, 21427.47), (25, 40801.87, 96.5, 49847.39),
+         (30, 52523.54, 116.4, 60368.41), (40, 75851.11, 141.9, 82587.64), (50, 99345.06, 148.0, 106753.15)]
+
+
+@pytest.mark.parametrize("l,Ryu,sy,Rlim", SERIE)
+def test_recalque_drenado(l, Ryu, sy, Rlim):
+    c = json.loads((RAIZ / "testes/relatorios/drenado_base.json").read_text(encoding="utf-8"))
+    c["geometria"]["l"], c["capacidade"]["slim"] = l, 600
+    s = calculo.calcular(caso.normalizar(c))["rec"]
+    assert s["Ryu"] == pytest.approx(Ryu, rel=0.005)
+    assert s["sy"] * 1000 == pytest.approx(sy + 0.05, rel=0.01)
+    assert s["Rlim"] == pytest.approx(Rlim, rel=0.03)

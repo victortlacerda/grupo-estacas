@@ -69,7 +69,7 @@ def drenado(d, c, r):
     s, f = r["rec"], r["rec"]["f"]
     refs.append("poulos")
     d.h(1, "Recalque do grupo")
-    d.p("Teoria linear de Poulos e Davis para a estaca isolada, com os fatores lidos dos ábacos dos autores. O módulo Es é a média ao longo do fuste:")
+    d.p("Teoria linear de Poulos e Davis para a estaca isolada, com os fatores dos ábacos dos autores. Os de β0 e I0 foram ajustados aos resultados do GEO5. O módulo Es é a média ao longo do fuste:")
     d.eq(rf"E_s={tx(s['Es'] / 1000)}\;\mathrm{{MPa}},\qquad K=\frac{{E_p\,R_a}}{{E_s}}={tx(s['K'], 0)}")
     d.p("A relação entre a rigidez do solo da ponta e a do fuste usa o módulo de deformabilidade de cada camada, tirado de Eoed e ν:")
     d.eq(rf"E_{{def}}=E_{{oed}}\left(1-\frac{{2\nu^2}}{{1-\nu}}\right),\qquad \frac{{E_b}}{{E_s}}=\frac{{{tx(s['Edef_base'])}}}{{{tx(s['Edef_fuste'])}}}={tx(s['Eb_Es'])}")

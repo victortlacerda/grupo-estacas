@@ -40,3 +40,9 @@ Tudo aqui saiu de relatórios do próprio GEO5, com a configuração Brasil.
 - A sapata equivalente tem o contorno externo das estacas (de face a face), e não o tamanho do bloco.
 - Zona de influência h: tensão sob o centro, com κ1, até 10 % de σor. Diferença de até 0,3 %.
 - Recalque: tensão no ponto característico (0,37 B; 0,37 L), em subcamadas de 10 cm com a tensão na base de cada uma. Diferença de até 1,4 %. A regra das subcamadas foi deduzida dos relatórios, porque a ajuda do GEO5 não a descreve.
+
+## Recalque em solo drenado (conferido com 14 casos)
+
+- β0 e I0 de `grupo/poulos.py` foram tirados do próprio GEO5, com l/d = 5; 7,5; 10; 12,5; 15; 20; 25; 30; 40 e 50 e rigidez K = 1610. Abaixo de l/d = 5 não houve conferência.
+- Ck, Rk, Cb, Cν e Rν continuam lidos das figuras. A resistência no recalque máximo fica até 3 % acima do GEO5.
+- O GEO5 corta sy na primeira casa decimal.

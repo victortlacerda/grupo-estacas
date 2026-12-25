@@ -1,6 +1,6 @@
 """Recalque da estaca isolada pela teoria linear de Poulos e Davis (1980).
 
-Os ábacos foram lidos ponto a ponto das figuras publicadas na ajuda do GEO5 (mesmas figuras do livro).
+Os ábacos foram lidos ponto a ponto das figuras publicadas na ajuda do GEO5 (mesmas figuras do livro); β0 e I0 foram ajustados aos resultados do GEO5.
 """
 from __future__ import annotations
 
@@ -8,9 +8,12 @@ import math
 
 import numpy as np
 
-_LD = [1, 2, 3, 4, 5, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50]
-_B0 = [.38, .28, .229, .194, .173, .135, .111, .095, .084, .068, .058, .051, .041, .0355]
-_I0 = [.45, .345, .284, .243, .213, .166, .138, .119, .105, .087, .073, .064, .052, .0425]
+# β0 e I0: de l/d = 5 a 50 são os valores que o próprio GEO5 usa, tirados de 10 rodadas do Pile Group com K = 1610.
+# Abaixo de 5 valem a leitura da figura (I0) e a interpolação até o ponto l/d = 1 da figura (β0), sem conferência no GEO5.
+_LDB = [1, 5, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50]
+_B0 = [.38, .2581, .1447, .1045, .0905, .0830, .0679, .0582, .0495, .0383, .0345]
+_LDI = [1, 2, 3, 4, 5, 7.5, 10, 12.5, 15, 20, 25, 30, 40, 50]
+_I0 = [.45, .345, .284, .243, .2173, .1780, .1526, .1285, .1050, .0891, .0761, .0685, .0545, .04156]
 _K = [10, 14, 20, 30, 50, 70, 100, 140, 200, 300, 500, 700, 1000, 1500, 3000, 1e4]
 _CK = {2: [.60, .687, .76, .833, .902, .938, .960, .973, .982, .987, .995, .998, 1, 1, 1, 1],
        5: [.45, .522, .622, .715, .843, .894, .927, .948, .964, .981, .994, .997, 1, 1, 1, 1],
@@ -55,7 +58,7 @@ def _prolonga(K, tab, f, kmax=3000):
 def fatores(ld, K, nu, Eb_Es):
     """β0, Ck, Cb, Cν, I0, Rk, Rh, Rν para l/d, rigidez relativa K, ν do solo e Eb/Es."""
     K, Eb_Es = max(K, 10), max(Eb_Es, 1)
-    f = {"b0": _ip(ld, _LD, _B0, ly=True), "I0": _ip(ld, _LD, _I0, ly=True),
+    f = {"b0": _ip(ld, _LDB, _B0, ly=True), "I0": _ip(ld, _LDI, _I0, ly=True),
          "Ck": _entre(ld, _CK, lambda v: _ip(K, _K, v, True)), "Rk": _entre(ld, _RK, lambda v: _ip(K, _K, v, True)),
          "Cv": _prolonga(K, _CV, lambda v: _ip(nu, _NU, v)), "Rv": _prolonga(K, _RV, lambda v: _ip(nu, _NR, v)),
          "Cb": _entre(ld, _CB, lambda t: _entre(K, t, lambda v: _ip(Eb_Es, _EB, v, True)))}
