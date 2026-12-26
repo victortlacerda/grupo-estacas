@@ -19,13 +19,13 @@ def atende(b):
     return "atende" if b else "não atende"
 
 
-def por_molas(c):
-    g, d, m, mat, a, p = c["geometria"], c["estrutura"]["d"], c["molas"], c["material"], c["armadura"], c["planta"]
+def esforcos_molas(c):
+    """Deslocamentos do bloco e esforços nas estacas pelo método das molas, sem depender da armadura."""
+    g, d, m, mat, p = c["geometria"], c["estrutura"]["d"], c["molas"], c["material"], c["planta"]
     # na forma geral o GEO5 usa o y digitado com o sinal trocado em relação às outras formas; as cargas agem no mesmo sentido
     sy = -1 if c["estrutura"]["forma"] == "geral" else 1
     r = molas.resolver([{**e, "y": sy * e["y"]} for e in p["estacas"]], c["cargas"], d, g["l"], mat["Ecm"] * 1000, mat["G"] * 1000, m["kh_tab"], m["kv_tab"], m["kp"] * 1000,
                        m["contorno"], m["ligacao"] == "fixed", True, c["Gcap"], (p["cx"], sy * p["cy"]), t_bloco=g["t"])
-    sec = concreto.Secao(d, a["n"], a["fi"], a["cob"], a["fi_t"], mat["fck"], a["fyk"], a["gama_c"], a["gama_s"], a["fywk"])
     # peso próprio da estaca: compressão que cresce com a profundidade
     w = c["Wp"] / len(p["estacas"]) / g["l"]
     cargas = []
@@ -38,8 +38,17 @@ def por_molas(c):
         cargas.append({"nome": q["nome"], "tipo": q["tipo"], "F": s["F"], "recalque": rec * 1000, "horizontal": hor * 1000, "rotacao": math.degrees(rot), "u": U[:3] * 1000, "rot": np.degrees(U[3:]), "estacas": s["estacas"],
                        "Nmax": max(e["N"].max() for e in s["estacas"]), "Nmin": min(e["N"].min() for e in s["estacas"]),
                        "Mmax": max(e["M"].max() for e in s["estacas"]), "Vmax": max(e["V"].max() for e in s["estacas"])})
-    proj = [q for q in cargas if q["tipo"] == "design"]
-    serv = [q for q in cargas if q["tipo"] == "service"]
+    return r, cargas, w
+
+
+def secao(c, n=None):
+    a, mat = c["armadura"], c["material"]
+    return concreto.Secao(c["estrutura"]["d"], n or a["n"], a["fi"], a["cob"], a["fi_t"], mat["fck"], a["fyk"], a["gama_c"], a["gama_s"], a["fywk"])
+
+
+def armar(c, cargas, sec):
+    """Verificação da seção armada com os esforços do grupo: flexão composta mais desfavorável, força cortante e taxa de armadura."""
+    a, p = c["armadura"], c["planta"]
     # como no GEO5: em cada carga, o maior momento do grupo com a maior e com a menor força normal do grupo
     pior = None
     for q in cargas:
@@ -50,7 +59,15 @@ def por_molas(c):
                 pior = {"uso": u, "Med": q["Mmax"], "Ned": N, "MRd": Mr, "NRd": Nr, "estaca": p["estacas"][est]["n"], "carga": q["nome"]}
     Vd = max(q["Vmax"] for q in cargas)
     cis = sec.cortante(Vd, a["s_t"])
-    arm = sec.armadura(max(q["Nmax"] for q in cargas))
+    return pior, Vd, cis, sec.armadura(max(q["Nmax"] for q in cargas))
+
+
+def por_molas(c):
+    r, cargas, w = esforcos_molas(c)
+    p, sec = c["planta"], secao(c)
+    proj = [q for q in cargas if q["tipo"] == "design"]
+    serv = [q for q in cargas if q["tipo"] == "service"]
+    pior, Vd, cis, arm = armar(c, cargas, sec)
     ok_f, ok_v = pior["uso"] <= 1, cis["ok"]
     blocos = [{"titulo": "Deslocamentos do bloco", "cab": ["Carga", "Tipo", "ux (mm)", "uy (mm)", "uz (mm)", "φx (°)", "φy (°)", "φz (°)"],
                "linhas": [[q["nome"], q["tipo"], *(br(v, 1) for v in q["u"]), *(br(v, 4) for v in q["rot"])] for q in cargas],

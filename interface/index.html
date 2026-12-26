@@ -79,12 +79,6 @@
     <p class="dica" id="dica-solo"></p>
     <h2>Água <small>Water</small></h2>
     <div class="campos"><label>GWT: nível d'água abaixo do terreno original (m)<input data-p="NA" type="number" step="any"><span class="dica">Vazio: sem água.</span></label></div>
-    <div data-se="nao_coesivo"><h2>Capacidade da estaca isolada <small>Vertical cap.</small></h2>
-    <div class="campos">
-      <label>Tipo de execução<select data-p="navfac.execucao"><option value="escavada">escavada (bored)</option><option value="cravada">cravada (driven)</option></select><span class="dica">Define N<sub>q</sub> pela tabela da NAVFAC DM 7.2.</span></label>
-      <label>k<sub>dc</sub>: coeficiente da profundidade crítica<input data-p="navfac.kdc" type="number" step="any"><span class="dica">NAVFAC: 10 em areia fofa, 15 em média e 20 em compacta.</span></label>
-      <label>N<sub>q</sub> informado<input data-p="navfac.Nq" type="number" step="any"><span class="dica">Vazio: calculado pelo φ<sub>ef</sub> da camada da ponta.</span></label>
-    </div></div>
   </div>
 
   <div class="aba" id="aba-cargas" hidden>
@@ -146,6 +140,6 @@
   <div class="vista"><div class="vista-topo"><b>Resultado do cálculo manual</b><span id="veredito"></span></div><div id="resultado"></div></div>
 </section>
 </main>
-<script src="vista3d.js"></script><script src="app.js"></script>
+<script src="vista3d.js"></script><script src="app.js"></script><script src="otimizador.js"></script>
 </body>
 </html>

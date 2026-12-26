@@ -118,6 +118,9 @@ class Tratador(BaseHTTPRequestHandler):
                 return self._json(croqui(d["caso"]))
             if u == "/api/calcular":
                 return self._json(resumo(d["caso"]))
+            if u.startswith("/api/otimizador/"):               # módulo opcional: sem ele, o resto do programa segue igual
+                from . import otimizador
+                return self._json(otimizador.atender(u.rsplit("/", 1)[1], d))
             if u == "/api/modulos":
                 fck = float(d["fck"] or 0)
                 if not 20 <= fck <= 90:

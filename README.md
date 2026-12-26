@@ -30,6 +30,26 @@ Instalação: Python 3.12 e `pip install -r requirements.txt`. O GEO5 2024 fica,
 
 Formas do bloco: retangular, circular, elíptica, polígono regular e geral, por pontos.
 
+## Otimizador
+
+A aba Otimizador é opcional e fica em arquivos separados (`grupo/otimizador.py` e `interface/otimizador.js`). O resto do programa não depende dela.
+
+1. Informe a faixa das medidas a variar: mínimo, máximo e passo, ou uma lista como `0,6; 0,8; 1`. Medida em branco fica como está. No bloco retangular variam nx, ny, os espaçamentos, d, l e t. No circular, n, o espaçamento, d, l e t. Nas outras formas, só d, l e t.
+2. No método das molas, escolha como verificar a capacidade do solo: drenado, não drenado ou não verificar. O método das molas sozinho não faz essa verificação.
+3. Informe, se quiser, limites de recalque, deslocamento, rotação e tensão no concreto, as medidas do pilar (bloco rígido) e preços unitários.
+
+A busca usa o cálculo manual em todas as combinações, até 20.000, e não abre o GEO5. O resultado compara três opções com o caso atual:
+
+| Opção | Critério |
+| --- | --- |
+| Econômica | menor custo, ou menor volume de concreto quando não há preços |
+| Conservadora | menor utilização, considerando a verificação mais apertada |
+| Equilibrada | a mais próxima do ponto que teria o menor consumo e a menor utilização juntos, com os dois eixos levados à escala de 0 a 1 |
+
+A utilização é a solicitação dividida pelo limite, e a folga é o que falta para 1,00. As três saem das opções que nenhuma outra supera ao mesmo tempo em consumo e em utilização, e dependem das faixas informadas. A tabela traz todas elas, com a folga de cada verificação. O caso só muda em Aplicar ao caso, e Voltar ao caso anterior desfaz.
+
+Em solo não drenado, a busca exige também a soma das estacas isoladas. A fórmula do bloco de terra sozinha levaria a poucas estacas muito afastadas. A armadura do bloco não é calculada e não entra no consumo, e o arrancamento de estaca tracionada não é verificado.
+
 ## Limites
 
 - O bloco é rígido e as estacas são verticais, circulares e iguais.
